@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from student.models import Todo
+from student.models import *
 
 class AssignmentSerializer(serializers.Serializer):
     title=serializers.CharField()
@@ -15,5 +15,12 @@ class AssignmentSerializer(serializers.Serializer):
 
 class TodoSerializer(serializers.ModelSerializer):
     class Meta:
-        model:Todo
-        fields=["title","description","subject"]
+        model=Todo
+        fields="__all__"
+        read_only_fields=["added_at"]
+
+
+class TeacherSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=Teacher
+        fields="__all__"

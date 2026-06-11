@@ -2,9 +2,11 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework.views import APIView
-from student.models import Assignment,Todo
-from student.serializers import AssignmentSerializer,TodoSerializer
+from student.models import Assignment,Todo,Teacher
+from student.serializers import AssignmentSerializer,TodoSerializer,TeacherSerializer
 from rest_framework import status
+from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.viewsets import ViewSet
  
 # Create your views here.
 
@@ -108,5 +110,123 @@ class AssignmentSpecificView(APIView):
     
 class TodoView(APIView):
     def get(self,req):
-        
-        return Response(data={'msg':'get'})
+        todos=Todo.objects.all()
+        ser=TodoSerializer(todos,many=True)
+        return Response(data=ser.data)
+    def post(self,req):
+        dser=TodoSerializer(data=req.data)
+        if dser.is_valid():
+            dser.save()
+            return Response(data=dser.data,status=status.HTTP_201_CREATED)
+        return Response(data=dser.errors,status=status.HTTP_400_BAD_REQUEST)
+    
+
+
+class TodoSpecificView(APIView):
+    def get(self,request,**kwargs):
+        tid=kwargs.get('pk')
+        todo=Todo.objects.get(id=tid)
+        ser=TodoSerializer(todo)
+        return Response(data=ser.data)
+    def delete(self,req,**kwargs):
+        Todo.objects.get(id=kwargs.get('pk')).delete()
+        return Response(data={"msg":"DELETED"})
+    def put(self,request,**kwargs):
+        todo=Todo.objects.get(id=kwargs.get('pk'))
+        dser=TodoSerializer(todo,data=request.data)
+        if dser.is_valid():
+            dser.save()
+            return Response(data=dser.data)
+        return Response(data=dser.errors,status=status.HTTP_400_BAD_REQUEST)
+    
+
+class TeacherView(APIView):
+    parser_classes = [MultiPartParser, FormParser]
+    def get(self,req):
+        teach=Teacher.objects.all()
+        ser=TeacherSerializer(teach,many=True)
+        return Response(data=ser.data)
+    def post(self,req):
+        dser=TeacherSerializer(data=req.data)
+        if dser.is_valid():
+            dser.save()
+            return Response(data=dser.data,status=status.HTTP_201_CREATED)
+        return Response(data=dser.errors,status=status.HTTP_400_BAD_REQUEST)
+    
+
+
+
+
+
+class TeacherViewset(ViewSet):
+    def list(self,request):
+        teachers=Teacher.objects.all()
+        ser=TeacherSerializer(teachers,many=True)
+        return Response(data=ser.data)
+    def create(self,request):
+        dser=TeacherSerializer(data=request.data)
+        if dser.is_valid():
+            dser.save()
+            return Response(data=dser.data,status=status.HTTP_201_CREATED)
+        return Response(data=dser.errors, status=status.HTTP_400_BAD_REQUEST)
+    def update(self,request,pk=None):
+        teacher=Teacher.objects.get(id=pk)
+        dser=TeacherSerializer(teacher,data=request.data)
+        if dser.is_valid():
+            dser.save()
+            return Response(data=dser.data)
+        return Response(data=dser.erroros,status=status.HTTP_400_BAD_REQUEST)
+    def retrieve(self,request,pk=None):
+        teacher=TeacherSerializer.objects.get(id=pk)
+        ser=TeacherSerializer(teacher)
+        return Response(data=ser.data)
+    def destroy(self,req,pk=None):
+        Teacher.objects.get(id=pk).delete()
+        return Response(data={"msg":"DELETED"})
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
